@@ -21,7 +21,7 @@ class DataValidator(baseController):
 
         return True , ResponseSignal.FILE_VALIDATED_SUCCESS.value
 
-    def generate_unique_filename(self,orign_file_name:str ,project_id:str):
+    def generate_unique_filepath(self,orign_file_name:str ,project_id:str):
         
         unique_filename = self.generate_random_string()
 
@@ -41,7 +41,7 @@ class DataValidator(baseController):
                         unique_filename + "_" + cleaned_file_name
             )
             
-        return new_file_path
+        return new_file_path ,unique_filename + "_" + cleaned_file_name
 
     def get_clean_file_name(self,orign_file_name:str):
 
