@@ -5,7 +5,9 @@ from controllers import DataValidator, ProjectController
 import aiofiles
 import os
 from models import  ResponseSignal
+import logging
 
+logger = logging.getLogger("uvicorn.error")
 
 data_router = APIRouter(
     prefix="/api/v1/data",
@@ -30,7 +32,7 @@ async def upload_data(project_id:str , file : UploadFile ,
         )
     
     project_path_dir = ProjectController().get_project_path(project_id=project_id)
-    file_path = data_validator.generate_unique_filename(
+    file_path , unique_key = data_validator.generate_unique_filepath(
         orign_file_name=file.filename,
         project_id=project_id
     )
@@ -40,7 +42,8 @@ async def upload_data(project_id:str , file : UploadFile ,
             while chunks := await file.read(app_sittings.FILE_DEFAULT_CHUNK_SIZE):
                 await f.write(chunks)
     except Exception as e :
-        print(e)
+        # print(e)
+        logger.error(f"Error while uploading the file {e}")
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
             content={
@@ -50,6 +53,7 @@ async def upload_data(project_id:str , file : UploadFile ,
 
     return JSONResponse(
                 content={
-                    "signal": ResponseSignal.FILE_UPLOADED_SUCCESS.value
+                    "signal": ResponseSignal.FILE_UPLOADED_SUCCESS.value,
+                    "Unique_id" : unique_key
                 }
             )
