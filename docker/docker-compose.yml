@@ -1,0 +1,18 @@
+services:
+  mangodb:
+    image: mongo:latest
+    container_name: mangodb_sevice
+    ports:
+      - "27017:27017"
+
+    volumes:
+      - ./mangodb:/data/db
+
+    networks:
+      - backend
+
+    restart: always
+
+  
+networks:
+  backend:
