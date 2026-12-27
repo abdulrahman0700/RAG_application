@@ -66,8 +66,7 @@ async def upload_data(request : Request, project_id:str , file : UploadFile ,
     return JSONResponse(
                 content={
                     "signal": ResponseSignal.FILE_UPLOADED_SUCCESS.value,
-                    "Unique_id" : unique_key,
-                    "project_id" : str(project._id)
+                    "Unique_id" : unique_key
                 }
             )
 
