@@ -2,7 +2,7 @@ from .BaseDataModel import BaseDataModel
 from .db_schemas import DataChunk
 from .enums.DataBaseEnum import DataBaseEnum
 from bson.objectid import ObjectId
-
+from pymongo import InsertOne
 
 class ChunkModel(BaseDataModel):
 
@@ -28,4 +28,8 @@ class ChunkModel(BaseDataModel):
             return None
 
         return DataChunk(**result)
-
+    
+    async def insert_many_chunks(self,chunks:list , batch_size:int=100):
+        for i in range(0,len(chunks),batch_size):
+            pass
+        
