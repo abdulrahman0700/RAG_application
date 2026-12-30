@@ -8,6 +8,8 @@ from models import  ResponseSignal
 import logging
 from .schemes.data import ProcessRequest
 from models.ProjectModel import ProjectModel ,db_schema
+from models.ChunkModel import ChunkModel
+from models.db_schemas import DataChunk
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -30,7 +32,6 @@ async def upload_data(request : Request, project_id:str , file : UploadFile ,
         project_id=project_id
     )
 
-    
     data_validator = DataValidator()
 
     is_valid , file_uploaded_state = data_validator.validate_upload_file(file=file)
@@ -71,11 +72,20 @@ async def upload_data(request : Request, project_id:str , file : UploadFile ,
             )
 
 @data_router.post("/process/{project_id}")
-async def processing(project_id : str , process_request : ProcessRequest):
+async def processing(request : Request , project_id : str , process_request : ProcessRequest):
 
     file_id = process_request.file_id
     chunk_size = process_request.chunk_size
     overlap_size = process_request.overlap
+    do_reset = process_request.do_reset
+
+    Project_model = ProjectModel(
+        db_client=request.app.db_client
+    )
+
+    project = await Project_model.get_project_or_create_project(
+        project_id=project_id
+    )
 
     process_controller = ProcessController(project_id=project_id)
 
@@ -93,5 +103,33 @@ async def processing(project_id : str , process_request : ProcessRequest):
             }
         )
 
-    return file_chunks
+    file_chunks_recordes= [
+        DataChunk(
+            chunk_text=chunk.page_content,
+            chunk_metadata=chunk.metadata,
+            chunk_order=i+1,
+            chunk_project_id=project.id
+        )
+        for i ,chunk in enumerate(file_chunks)
+    ]
+
+    chunk_model = ChunkModel(
+        db_client=request.app.db_client
+    )
+
+    if do_reset == 1 :
+        _ = await chunk_model.delete_chunk_by_project_id(
+            project_id=project.id
+        )
+
     
+
+    num_records = await chunk_model.insert_many_chunks(chunks=file_chunks_recordes)
+
+    return JSONResponse(
+        content={
+            "signal":ResponseSignal.FILE_UPLOADED_SUCCESS.value,
+            "inserted_chunks":num_records
+        }
+
+    )
