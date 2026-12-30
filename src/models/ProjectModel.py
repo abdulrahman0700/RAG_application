@@ -11,7 +11,7 @@ class ProjectModel(BaseDataModel):
 
     async def create_project(self,db_schema:db_schema):
 
-        result = await self.collection.insert_one(db_schema.dict())
+        result = await self.collection.insert_one(db_schema.dict(by_alias=True , exclude_unset=True))
         db_schema._id = result.inserted_id
 
         return db_schema

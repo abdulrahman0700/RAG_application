@@ -13,7 +13,7 @@ class ChunkModel(BaseDataModel):
 
     async def create_chunk(self,chunk : DataChunk):
 
-        result = await self.collection.insert_one(chunk.dict())
+        result = await self.collection.insert_one(chunk.dict(by_alias=True , exclude_unset=True))
 
         chunk._id = result.inserted_id
 
@@ -31,5 +31,22 @@ class ChunkModel(BaseDataModel):
     
     async def insert_many_chunks(self,chunks:list , batch_size:int=100):
         for i in range(0,len(chunks),batch_size):
-            pass
-        
+            batch = chunks[i:i+batch_size]
+
+            operations = [
+                InsertOne(chunk.dict(by_alias=True , exclude_unset=True))
+                for chunk in batch
+            ]
+
+            await self.collection.bulk_write(operations)
+
+        return len(chunks)
+
+    async def delete_chunk_by_project_id(self,project_id:ObjectId):
+
+        result = await self.collection.delete_many({
+            "chunk_project_id":project_id
+        })
+
+        return result.deleted_count
+
