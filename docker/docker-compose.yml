@@ -8,6 +8,10 @@ services:
     volumes:
       - ./mangodb:/data/db
 
+    environment:
+      - MANGO_INITDB_ROOT_USERNAME=${MANGO_INITDB_ROOT_USERNAME}
+      - MANGO_INITDB_ROOT_PASSWORD=${MANGO_INITDB_ROOT_PASSWORD}
+
     networks:
       - backend
 
